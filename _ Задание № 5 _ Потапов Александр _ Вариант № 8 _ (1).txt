@@ -1,0 +1,86 @@
+#pragma once
+
+#include <stdint.h>
+#include <stdio.h>
+
+typedef uint32_t Bitset;
+
+int Task() {
+    Bitset bits = 0;
+    const Bitset HAS_WORDS = 1 << 0;
+    const Bitset FOUND = 1 << 1;
+    
+    int in_word = 0;
+    int starts_cons = 0;
+    int first = 0;
+    int last = 0;
+    
+    int c;
+    while ((c = getchar()) != EOF) {
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+            if (!in_word) {
+                in_word = 1;
+                
+                int lower_c = c;
+                if (c >= 'A' && c <= 'Z') {
+                    lower_c = c + ('a' - 'A');
+                }
+                
+                first = last = lower_c;
+                
+                if (first != 'a' && first != 'e' && first != 'i' && 
+                    first != 'o' && first != 'u' && first != 'y') {
+                    starts_cons = 1;
+                } else {
+                    starts_cons = 0;
+                }
+            } else {
+                last = c;
+                if (c >= 'A' && c <= 'Z') {
+                    last = c + ('a' - 'A');
+                }
+            }
+        } else {
+            if (in_word) {
+                in_word = 0;
+                bits |= HAS_WORDS;
+                
+                int ends_cons = 0;
+                if (last != 'a' && last != 'e' && last != 'i' && 
+                    last != 'o' && last != 'u' && last != 'y') {
+                    ends_cons = 1;
+                }
+                
+                if (starts_cons && ends_cons) {
+                    bits |= FOUND;
+                }
+                
+                starts_cons = 0;
+            }
+        }
+    }
+    
+    if (in_word) {
+        bits |= HAS_WORDS;
+        
+        int ends_cons = 0;
+        if (last != 'a' && last != 'e' && last != 'i' && 
+            last != 'o' && last != 'u' && last != 'y') {
+            ends_cons = 1;
+        }
+        
+        if (starts_cons && ends_cons) {
+            bits |= FOUND;
+        }
+    }
+    
+    if (bits & FOUND) {
+        printf("YES\n");
+    } else if (bits & HAS_WORDS) {
+        printf("NO\n");
+    } else {
+        printf("NO WORDS\n");
+    }
+    
+    return 0;
+}
